@@ -813,3 +813,749 @@ Aplikasi ini adalah program kasir sederhana untuk usaha fotokopi yang dibuat men
 3. Menghitung diskon dan subtotal secara otomatis.
 4. Menggabungkan pesanan dengan layanan yang sama (tidak membuat baris baru, melainkan menambah jumlahnya).
 5. Fitur "Transaksi Baru" dengan konfirmasi untuk mengosongkan tabel dan mereset total.
+
+## Tugas 5: Aplikasi Perhitungan Biaya Laundry
+
+Project ini merupakan tugas Pemrograman Visual menggunakan **VB.NET Windows Forms** untuk menghitung biaya laundry berdasarkan berat pakaian, jenis layanan, dan status pelanggan.
+
+### Materi yang Digunakan
+
+- Module, Function, dan Sub.
+- Array 1 dimensi untuk menyimpan jenis layanan dan harga.
+- Parameter dan `Return` pada Function.
+- Percabangan `If...Then...Else`.
+- `Decimal.TryParse()` untuk validasi input.
+- `CultureInfo` untuk format mata uang Rupiah.
+
+### Daftar Komponen (Control) yang Digunakan
+
+| Nama Komponen | Jenis Control | Fungsi |
+|---|---|---|
+| `txtNama` | TextBox | Tempat input nama pelanggan |
+| `txtBerat` | TextBox | Tempat input berat pakaian |
+| `cmbLayanan` | ComboBox | Memilih jenis layanan laundry |
+| `rbMember` | RadioButton | Memilih status member |
+| `rbNonMember` | RadioButton | Memilih status non-member |
+| `btnHitung` | Button | Menghitung biaya laundry |
+| `btnReset` | Button | Mengosongkan input dan hasil |
+| `btnKeluar` | Button | Menutup aplikasi |
+| `lblSubtotal` | Label | Menampilkan subtotal biaya |
+| `lblDiskon` | Label | Menampilkan jumlah diskon |
+| `lblTotal` | Label | Menampilkan total pembayaran |
+
+### Ketentuan Tarif Laundry
+
+| Jenis Layanan | Harga/kg |
+|---|---:|
+| Reguler | Rp7.000 |
+| Express | Rp12.000 |
+| Premium | Rp15.000 |
+
+Pelanggan dengan status member mendapatkan diskon sebesar 10%, sedangkan pelanggan non-member tidak mendapatkan diskon.
+
+### Penjelasan Kode Program
+
+#### a. Module `LaundryModule`
+
+Module digunakan untuk menyimpan array jenis layanan, harga, serta fungsi perhitungan biaya laundry.
+
+```vb
+Public ReadOnly JenisLayanan As String() = {
+    "Reguler", "Express", "Premium"
+}
+
+Public ReadOnly HargaLayanan As Decimal() = {
+    7000D, 12000D, 15000D
+}
+```
+
+Kedua array memiliki indeks yang saling berhubungan. Indeks jenis layanan digunakan untuk mengambil harga yang sesuai.
+
+#### b. Function `HitungSubtotal`
+
+```vb
+Public Function HitungSubtotal(berat As Decimal,
+                              indexLayanan As Integer) As Decimal
+    Return berat * HargaLayanan(indexLayanan)
+End Function
+```
+
+Function ini digunakan untuk menghitung subtotal berdasarkan berat pakaian dan harga layanan yang dipilih.
+
+#### c. Function `HitungDiskon`
+
+```vb
+Public Function HitungDiskon(subtotal As Decimal,
+                            isMember As Boolean) As Decimal
+    If isMember Then
+        Return subtotal * 0.1D
+    End If
+
+    Return 0D
+End Function
+```
+
+Percabangan digunakan untuk menentukan apakah pelanggan mendapatkan diskon berdasarkan status member.
+
+#### d. Function `HitungTotal`
+
+Total pembayaran diperoleh dari subtotal dikurangi diskon.
+
+```vb
+Public Function HitungTotal(subtotal As Decimal,
+                           diskon As Decimal) As Decimal
+    Return subtotal - diskon
+End Function
+```
+
+#### e. Validasi Input
+
+Nama pelanggan diperiksa menggunakan `String.IsNullOrWhiteSpace()`, sedangkan berat pakaian diperiksa menggunakan `Decimal.TryParse()` agar hanya angka yang lebih besar dari nol dapat diproses.
+
+### Alur Kerja Program
+
+1. Pengguna memasukkan nama dan berat pakaian.
+2. Pengguna memilih jenis layanan dan status pelanggan.
+3. Program melakukan validasi input.
+4. Subtotal, diskon, dan total pembayaran dihitung melalui Function pada Module.
+5. Hasil perhitungan ditampilkan pada Label dengan format Rupiah.
+6. Tombol Reset digunakan untuk mengosongkan form.
+
+### Kesimpulan
+
+Pada tugas ini dipelajari penggunaan Module, Function, array, dan percabangan dalam perhitungan biaya laundry. Pemisahan logika perhitungan ke dalam Module membuat kode program lebih terstruktur dan dapat digunakan kembali.
+
+---
+
+## Pertemuan 7: Validasi Input dan Penanganan Kesalahan
+
+### Tujuan
+
+Mempelajari cara melakukan validasi input pengguna dan menangani kesalahan pada aplikasi Windows Forms agar program dapat berjalan dengan baik ketika menerima data yang tidak sesuai.
+
+### Materi
+
+- `String.IsNullOrWhiteSpace()`
+- `Integer.TryParse()`
+- Regular Expression (`Regex`)
+- `ErrorProvider`
+- Event `Validating`
+- `CancelEventArgs`
+- `Try...Catch...Finally`
+- `MessageBox.Show()`
+
+### Deskripsi Program
+
+Pada pertemuan ini dibuat aplikasi Form Pendaftaran Mahasiswa yang digunakan untuk memvalidasi data mahasiswa sebelum diproses oleh sistem.
+
+### Daftar Komponen (Control) yang Digunakan
+
+| Nama Komponen | Jenis Control | Fungsi |
+|---|---|---|
+| `txtNIM` | TextBox | Tempat input NIM mahasiswa |
+| `txtNama` | TextBox | Tempat input nama lengkap |
+| `txtEmail` | TextBox | Tempat input alamat email |
+| `txtTelepon` | TextBox | Tempat input nomor telepon |
+| `txtUsia` | TextBox | Tempat input usia |
+| `cmbProdi` | ComboBox | Memilih program studi |
+| `rbLaki` | RadioButton | Memilih jenis kelamin laki-laki |
+| `rbPerempuan` | RadioButton | Memilih jenis kelamin perempuan |
+| `txtAlamat` | TextBox | Tempat input alamat mahasiswa |
+| `chkPersetujuan` | CheckBox | Menyetujui kebenaran data |
+| `btnDaftar` | Button | Memproses pendaftaran |
+| `btnReset` | Button | Mengosongkan seluruh input |
+| `btnKeluar` | Button | Menutup aplikasi |
+| `lblStatus` | Label | Menampilkan status pendaftaran |
+| `epValidasi` | ErrorProvider | Menampilkan indikator kesalahan input |
+
+### Penjelasan Kode Program (`Form1.vb`)
+
+#### a. Validasi Input
+
+Function `ValidasiInput()` digunakan untuk memeriksa seluruh data yang dimasukkan pengguna.
+
+| Input | Ketentuan Validasi |
+|---|---|
+| NIM | Terdiri dari 9 angka |
+| Nama | Tidak boleh kosong |
+| Email | Menggunakan format email yang valid |
+| Nomor telepon | 10–13 angka dan diawali 08 |
+| Usia | Berada pada rentang 16–65 tahun |
+| Program studi | Wajib dipilih |
+| Jenis kelamin | Wajib dipilih |
+| Alamat | Tidak boleh kosong |
+| Persetujuan | Wajib dicentang |
+
+#### b. Penggunaan Regular Expression
+
+Regular Expression digunakan untuk memeriksa pola atau format data tertentu.
+
+```vb
+If Not Regex.IsMatch(txtNIM.Text.Trim(), "^[0-9]{9}$") Then
+    epValidasi.SetError(txtNIM, "NIM harus terdiri dari 9 angka.")
+    valid = False
+End If
+```
+
+Pola `^[0-9]{9}$` memastikan bahwa NIM hanya terdiri dari sembilan karakter angka.
+
+#### c. Penggunaan ErrorProvider
+
+`ErrorProvider` digunakan untuk menampilkan ikon kesalahan di samping komponen yang memiliki input tidak valid.
+
+```vb
+epValidasi.SetError(txtNama, "Nama lengkap wajib diisi.")
+```
+
+Untuk menghapus seluruh indikator kesalahan digunakan:
+
+```vb
+epValidasi.Clear()
+```
+
+#### d. Event `Validating`
+
+Event `Validating` pada `txtEmail` digunakan untuk memeriksa format email ketika pengguna berpindah dari TextBox tersebut.
+
+`CancelEventArgs` digunakan untuk menandai bahwa proses validasi belum berhasil.
+
+#### e. Penanganan Kesalahan
+
+Proses pendaftaran menggunakan struktur `Try...Catch...Finally`.
+
+- `Try` digunakan untuk menjalankan proses validasi dan pendaftaran.
+- `Catch` digunakan untuk menangani exception yang terjadi.
+- `Finally` merupakan blok yang tetap dijalankan setelah proses Try atau Catch selesai.
+
+### Alur Kerja Program
+
+1. Pengguna mengisi form pendaftaran mahasiswa.
+2. Program memeriksa format email melalui event `Validating`.
+3. Ketika tombol Daftar ditekan, Function `ValidasiInput()` dijalankan.
+4. Jika terdapat kesalahan, ErrorProvider menampilkan ikon pada input yang tidak sesuai.
+5. Jika seluruh data valid, program menampilkan pesan pendaftaran berhasil.
+6. Tombol Reset digunakan untuk mengosongkan form dan indikator kesalahan.
+
+### Kesimpulan
+
+Pada pertemuan ini dipelajari penggunaan ErrorProvider, Regular Expression, TryParse, dan penanganan exception untuk meningkatkan keamanan serta ketepatan pengolahan input pengguna. Aplikasi berfokus pada validasi data tanpa menggunakan database.
+
+---
+
+## Pertemuan 8: DataGridView dan Koleksi Data
+
+### Tujuan
+
+Mempelajari penggunaan DataGridView dan koleksi data untuk menyimpan, menampilkan, mengubah, menghapus, serta melakukan pencarian data tanpa menggunakan database eksternal.
+
+### Materi
+
+- Class dan Property.
+- `List(Of T)`
+- `BindingList(Of T)`
+- `DataGridView`
+- `DataSource`
+- LINQ (`Where`, `Any`, dan `ToList`)
+- Event `CellClick` dan `TextChanged`
+- Operasi CRUD (Create, Read, Update, Delete).
+
+### Deskripsi Program
+
+Project ini merupakan aplikasi pengelolaan data mahasiswa yang memungkinkan pengguna menambahkan, mengubah, menghapus, dan mencari data mahasiswa. Seluruh data disimpan sementara dalam koleksi objek di memori.
+
+### Daftar Komponen (Control) yang Digunakan
+
+| Nama Komponen | Jenis Control | Fungsi |
+|---|---|---|
+| `txtNIM` | TextBox | Tempat input NIM |
+| `txtNama` | TextBox | Tempat input nama mahasiswa |
+| `cmbProdi` | ComboBox | Memilih program studi |
+| `cmbSemester` | ComboBox | Memilih semester |
+| `rbLaki` | RadioButton | Memilih jenis kelamin laki-laki |
+| `rbPerempuan` | RadioButton | Memilih jenis kelamin perempuan |
+| `btnTambah` | Button | Menambahkan data mahasiswa |
+| `btnUbah` | Button | Mengubah data mahasiswa |
+| `btnHapus` | Button | Menghapus data mahasiswa |
+| `btnReset` | Button | Mengosongkan form |
+| `btnKeluar` | Button | Menutup aplikasi |
+| `txtCari` | TextBox | Melakukan pencarian data |
+| `dgvMahasiswa` | DataGridView | Menampilkan daftar mahasiswa |
+| `lblTotal` | Label | Menampilkan jumlah mahasiswa |
+
+### Penjelasan Kode Program
+
+#### a. Class `Mahasiswa`
+
+Class Mahasiswa digunakan untuk mendefinisikan struktur data setiap objek mahasiswa.
+
+```vb
+Public Class Mahasiswa
+    Public Property NIM As String
+    Public Property Nama As String
+    Public Property ProgramStudi As String
+    Public Property Semester As Integer
+    Public Property JenisKelamin As String
+End Class
+```
+
+Setiap objek Mahasiswa memiliki lima Property yang digunakan untuk menyimpan informasi mahasiswa.
+
+#### b. Penggunaan List
+
+```vb
+Private daftarMahasiswa As New List(Of Mahasiswa)
+```
+
+`List(Of Mahasiswa)` digunakan untuk menyimpan kumpulan objek mahasiswa secara dinamis.
+
+Berbeda dengan array yang memiliki ukuran tertentu, List memungkinkan data ditambahkan dan dihapus sesuai kebutuhan.
+
+#### c. Data Binding
+
+```vb
+dgvMahasiswa.DataSource =
+    New BindingList(Of Mahasiswa)(hasil)
+```
+
+`BindingList` digunakan untuk menghubungkan koleksi hasil pencarian dengan DataGridView. Kolom pada DataGridView dibuat berdasarkan Property dari Class Mahasiswa.
+
+#### d. Penambahan Data
+
+Data mahasiswa yang telah lolos validasi dimasukkan ke dalam List menggunakan method `Add()`.
+
+```vb
+daftarMahasiswa.Add(data)
+```
+
+Untuk mencegah NIM yang sama, digunakan fungsi `Any()`.
+
+```vb
+If daftarMahasiswa.Any(Function(m) m.NIM = nim) Then
+    MessageBox.Show("NIM sudah terdaftar.")
+    Return
+End If
+```
+
+#### e. Perubahan dan Penghapusan Data
+
+Event `CellClick` digunakan untuk mengambil objek mahasiswa dari baris DataGridView yang dipilih melalui `DataBoundItem`.
+
+Data yang dipilih dapat diubah melalui Property objek atau dihapus menggunakan:
+
+```vb
+daftarMahasiswa.Remove(mahasiswaTerpilih)
+```
+
+Setelah proses tersebut, tampilan DataGridView diperbarui.
+
+#### f. Pencarian Data
+
+Pencarian dilakukan menggunakan LINQ dengan mencocokkan kata kunci terhadap NIM atau nama mahasiswa.
+
+```vb
+Dim hasil As List(Of Mahasiswa) =
+    daftarMahasiswa.Where(
+        Function(m) m.NIM.Contains(keyword) OrElse
+        m.Nama.ToLower().Contains(keyword)
+    ).ToList()
+```
+
+Event `TextChanged` digunakan agar pencarian dilakukan secara langsung ketika pengguna mengetik.
+
+### Alur Kerja Program
+
+1. Pengguna memasukkan data mahasiswa.
+2. Program melakukan validasi input dan memeriksa NIM duplikat.
+3. Data yang valid dimasukkan ke dalam List.
+4. DataGridView menampilkan daftar mahasiswa.
+5. Pengguna dapat memilih data untuk diubah atau dihapus.
+6. Pengguna dapat mencari mahasiswa berdasarkan NIM atau nama.
+7. Label total diperbarui berdasarkan jumlah seluruh mahasiswa.
+
+### Kesimpulan
+
+Pada pertemuan ini dipelajari penggunaan Class, List, BindingList, dan DataGridView untuk mengelola data secara dinamis. Data disimpan sementara di memori sehingga akan hilang ketika aplikasi ditutup.
+
+---
+
+## Pertemuan 11: Windows API dan Timer Presentasi
+
+### Tujuan
+
+Mempelajari penggunaan Timer dan Windows API dalam pembuatan aplikasi countdown timer yang dapat dikontrol melalui keyboard shortcut meskipun aplikasi tidak sedang aktif.
+
+### Materi
+
+- `Timer`
+- `NumericUpDown`
+- `ProgressBar`
+- `TimeSpan`
+- `Stopwatch`
+- Windows API (`user32.dll`)
+- `DllImport`
+- `RegisterHotKey()` dan `UnregisterHotKey()`
+- `WndProc`
+- Property `TopMost`
+
+### Deskripsi Program
+
+Project ini merupakan aplikasi Presentation Timer yang digunakan untuk mengatur durasi presentasi. Aplikasi menyediakan fitur countdown, jeda, reset, indikator warna, notifikasi suara, global keyboard shortcut, dan Always on Top.
+
+### Daftar Komponen (Control) yang Digunakan
+
+| Nama Komponen | Jenis Control | Fungsi |
+|---|---|---|
+| `nudMenit` | NumericUpDown | Mengatur durasi menit |
+| `nudDetik` | NumericUpDown | Mengatur durasi detik |
+| `lblWaktu1` | Label | Menampilkan sisa waktu |
+| `pbWaktu` | ProgressBar | Menampilkan persentase waktu tersisa |
+| `lblStatus` | Label | Menampilkan status timer |
+| `btnMulai` | Button | Memulai atau melanjutkan timer |
+| `btnJeda` | Button | Menjeda timer |
+| `btnReset` | Button | Mengembalikan durasi awal |
+| `btnKeluar` | Button | Menutup aplikasi |
+| `chkTopMost` | CheckBox | Menampilkan form di atas aplikasi lain |
+| `tmrPresentasi` | Timer | Memperbarui tampilan waktu |
+
+### Penjelasan Kode Program
+
+#### a. Module `WindowsAPI`
+
+Module WindowsAPI digunakan untuk mengakses fungsi dari library `user32.dll` melalui `DllImport`.
+
+Fungsi yang digunakan:
+
+- `RegisterHotKey()` untuk mendaftarkan keyboard shortcut.
+- `UnregisterHotKey()` untuk menghapus pendaftaran keyboard shortcut.
+- `WM_HOTKEY` sebagai identifikasi pesan Windows ketika shortcut ditekan.
+
+#### b. Perhitungan Durasi
+
+Durasi menit dan detik dikonversi menjadi satuan detik.
+
+```vb
+totalDetik =
+    CInt(nudMenit.Value) * 60 +
+    CInt(nudDetik.Value)
+```
+
+Nilai tersebut digunakan sebagai durasi awal countdown.
+
+#### c. Penggunaan Timer dan Stopwatch
+
+Timer memiliki interval sebesar 1000 milidetik atau satu detik.
+
+```vb
+tmrPresentasi.Interval = 1000
+```
+
+`Stopwatch` digunakan untuk mengukur waktu yang telah berjalan, sedangkan Timer digunakan untuk memperbarui tampilan secara berkala.
+
+#### d. Format Tampilan Waktu
+
+```vb
+Dim waktu As TimeSpan =
+    TimeSpan.FromSeconds(sisaDetik)
+
+lblWaktu1.Text =
+    CInt(Math.Floor(waktu.TotalMinutes)).
+    ToString("00") & ":" &
+    waktu.Seconds.ToString("00")
+```
+
+`TimeSpan` digunakan untuk mengubah jumlah detik menjadi tampilan menit dan detik dengan format `MM:SS`.
+
+#### e. Indikator Warna
+
+| Sisa Waktu | Warna |
+|---|---|
+| Lebih dari 60 detik | DarkSlateGray |
+| 11–60 detik | DarkOrange |
+| 1–10 detik | Red |
+| 0 detik | DarkRed |
+
+Ketika waktu habis, program menghentikan Timer dan menampilkan notifikasi suara serta MessageBox.
+
+#### f. Global Keyboard Shortcut
+
+| Shortcut | Fungsi |
+|---|---|
+| `Ctrl + Alt + S` | Memulai atau menjeda timer |
+| `Ctrl + Alt + R` | Melakukan reset timer |
+
+Method `WndProc` digunakan untuk menerima pesan `WM_HOTKEY` dan menentukan aksi berdasarkan ID shortcut.
+
+#### g. Always on Top
+
+```vb
+Me.TopMost = chkTopMost.Checked
+```
+
+Property `TopMost` digunakan agar aplikasi tetap berada di atas jendela aplikasi biasa lainnya ketika CheckBox dicentang.
+
+### Alur Kerja Program
+
+1. Pengguna menentukan durasi menit dan detik.
+2. Tombol Mulai digunakan untuk menjalankan countdown.
+3. Timer memperbarui tampilan waktu dan ProgressBar.
+4. Pengguna dapat menjeda, melanjutkan, atau melakukan reset timer.
+5. Warna tampilan berubah berdasarkan waktu yang tersisa.
+6. Ketika waktu habis, program menampilkan notifikasi.
+7. Keyboard shortcut dapat digunakan selama berhasil didaftarkan pada sistem Windows.
+
+### Kesimpulan
+
+Pada pertemuan ini dipelajari penggunaan Timer, Stopwatch, dan Windows API untuk membuat aplikasi yang dapat memperbarui tampilan secara berkala serta menerima keyboard shortcut di luar jendela aktif.
+
+---
+
+## Pertemuan 12: Menu, Dialog, dan MDI
+
+### Tujuan
+
+Mempelajari penggunaan menu navigasi, dialog, serta Multiple Document Interface (MDI) untuk mengelola beberapa form dalam satu aplikasi Windows Forms.
+
+### Materi
+
+- `MenuStrip`
+- `ToolStripMenuItem`
+- `ContextMenuStrip`
+- `StatusStrip`
+- `ToolStripStatusLabel`
+- MDI Parent dan MDI Child.
+- Property `IsMdiContainer` dan `MdiParent`.
+- `Show()` dan `ShowDialog()`
+- `LayoutMdi()`
+- `MdiChildren` dan `ActiveMdiChild`
+- Keyboard Shortcut.
+
+### Deskripsi Program
+
+Project ini merupakan aplikasi Sistem Administrasi Mahasiswa menggunakan VB.NET Windows Forms. Aplikasi terdiri dari beberapa form yang dapat dibuka dan dikelola melalui satu jendela utama.
+
+### Struktur Form
+
+| Nama File | Fungsi |
+|---|---|
+| `Form1.vb` | MDI Parent dan navigasi utama |
+| `FrmMahasiswa.vb` | Pengelolaan data mahasiswa |
+| `FrmProdi.vb` | Menampilkan daftar program studi |
+| `FrmTentang.vb` | Menampilkan informasi aplikasi melalui modal dialog |
+
+### Daftar Komponen (Control) yang Digunakan
+
+| Nama Komponen | Jenis Control | Fungsi |
+|---|---|---|
+| `msUtama` | MenuStrip | Menampilkan menu navigasi |
+| `ssUtama` | StatusStrip | Menampilkan informasi status aplikasi |
+| `lblStatus` | ToolStripStatusLabel | Menampilkan status jendela aktif |
+| `dgvMahasiswa` | DataGridView | Menampilkan daftar mahasiswa |
+| `dgvProdi` | DataGridView | Menampilkan daftar program studi |
+| `cmsMahasiswa` | ContextMenuStrip | Menampilkan menu klik kanan |
+| `btnTambah` | Button | Menambahkan data mahasiswa |
+| `btnHapus` | Button | Menghapus data mahasiswa |
+| `btnReset` | Button | Mengosongkan form |
+| `btnTutup` | Button | Menutup form |
+| `btnOK` | Button | Menutup dialog informasi |
+
+### Penjelasan Kode Program
+
+#### a. MDI Parent
+
+MDI Parent merupakan form utama yang digunakan sebagai wadah untuk menampilkan form lainnya.
+
+Property yang digunakan:
+
+```vb
+Me.IsMdiContainer = True
+Me.WindowState = FormWindowState.Maximized
+```
+
+#### b. MDI Child
+
+MDI Child merupakan form yang ditampilkan di dalam MDI Parent.
+
+```vb
+Dim formMahasiswa As New FrmMahasiswa()
+
+formMahasiswa.MdiParent = Me
+formMahasiswa.Show()
+```
+
+Property `MdiParent` menentukan form induk, sedangkan method `Show()` digunakan untuk menampilkan form.
+
+Program juga memeriksa `Me.MdiChildren` untuk mencegah form yang sama dibuka lebih dari satu kali.
+
+#### c. Pengaturan Layout MDI
+
+| Method | Fungsi |
+|---|---|
+| `LayoutMdi(MdiLayout.Cascade)` | Menyusun jendela secara bertumpuk |
+| `LayoutMdi(MdiLayout.TileHorizontal)` | Menyusun jendela secara horizontal |
+| `LayoutMdi(MdiLayout.TileVertical)` | Menyusun jendela secara vertikal |
+
+Seluruh MDI Child dapat ditutup menggunakan perulangan `For Each`.
+
+```vb
+For Each frm As Form In Me.MdiChildren
+    frm.Close()
+Next
+```
+
+#### d. Modal Dialog
+
+Form Tentang Aplikasi ditampilkan menggunakan `ShowDialog()`.
+
+```vb
+Using dialog As New FrmTentang()
+    dialog.ShowDialog(Me)
+End Using
+```
+
+Berbeda dengan `Show()`, method `ShowDialog()` membuat pengguna harus menutup dialog terlebih dahulu sebelum kembali berinteraksi dengan form utama.
+
+#### e. ContextMenuStrip
+
+ContextMenuStrip digunakan pada DataGridView mahasiswa untuk menyediakan menu tambahan ketika pengguna melakukan klik kanan.
+
+Menu yang tersedia:
+
+- Hapus Data.
+- Salin NIM.
+
+Method `Clipboard.SetText()` digunakan untuk menyalin NIM mahasiswa ke clipboard.
+
+#### f. StatusStrip
+
+StatusStrip digunakan untuk menampilkan informasi mengenai jendela yang sedang aktif.
+
+Event `MdiChildActivate` digunakan untuk memperbarui status berdasarkan `ActiveMdiChild`.
+
+#### g. Keyboard Shortcut
+
+| Shortcut | Fungsi |
+|---|---|
+| `Ctrl + M` | Membuka Data Mahasiswa |
+| `Ctrl + P` | Membuka Data Program Studi |
+| `Ctrl + Q` | Keluar dari aplikasi |
+| `F1` | Membuka Tentang Aplikasi |
+
+### Alur Kerja Program
+
+1. Form utama ditampilkan sebagai MDI Parent.
+2. Pengguna memilih menu Data Master.
+3. Form Data Mahasiswa atau Data Program Studi ditampilkan sebagai MDI Child.
+4. Pengguna dapat membuka dan mengatur beberapa jendela secara bersamaan.
+5. ContextMenuStrip digunakan untuk mengakses aksi tambahan pada DataGridView.
+6. Menu Bantuan digunakan untuk membuka modal dialog informasi aplikasi.
+7. Pengguna dapat menutup seluruh jendela melalui menu Jendela.
+
+### Kesimpulan
+
+Pada pertemuan ini dipelajari cara mengelola beberapa form dalam satu aplikasi menggunakan konsep MDI. MenuStrip, ContextMenuStrip, StatusStrip, dan modal dialog digunakan untuk mempermudah navigasi serta interaksi pengguna.
+
+---
+
+## Pertemuan 13: Proyek Akhir dan Packaging
+
+### Tujuan
+
+Mempelajari proses build, publish, deployment, dan packaging aplikasi Windows Forms agar aplikasi dapat didistribusikan dan dijalankan tanpa menggunakan Visual Studio.
+
+### Materi
+
+- Build Configuration (`Debug` dan `Release`).
+- Publish aplikasi.
+- Deployment.
+- Self-contained Deployment.
+- Single-file Deployment.
+- .NET Runtime.
+- PowerShell.
+
+### Deskripsi
+
+Pada pertemuan ini dilakukan proses packaging terhadap aplikasi Sistem Administrasi Mahasiswa yang telah dibuat pada Pertemuan 12.
+
+Proses packaging dilakukan untuk menghasilkan aplikasi yang dapat dijalankan secara mandiri pada sistem operasi Windows.
+
+### Konfigurasi Publish
+
+| Konfigurasi | Nilai |
+|---|---|
+| Framework | .NET 10 |
+| Configuration | Release |
+| Target Runtime | win-x64 |
+| Deployment Mode | Self-contained |
+| Publish Single File | True |
+| Publish Trimmed | False |
+
+### Penjelasan Materi
+
+#### a. Build Configuration
+
+Build Configuration digunakan untuk menentukan konfigurasi ketika program dikompilasi.
+
+- `Debug` digunakan selama proses pengembangan dan pengujian aplikasi.
+- `Release` digunakan untuk menghasilkan aplikasi yang siap didistribusikan.
+
+#### b. Self-contained Deployment
+
+Self-contained Deployment merupakan metode distribusi aplikasi yang menyertakan .NET Runtime yang dibutuhkan, sehingga pengguna tidak perlu menginstal .NET Runtime secara terpisah.
+
+#### c. Single-file Deployment
+
+Single-file Deployment digunakan untuk menggabungkan komponen aplikasi ke dalam satu file executable. Beberapa file pendukung tetap dapat dihasilkan sesuai dengan konfigurasi publish.
+
+### Proses Publish
+
+Proses publish dilakukan menggunakan perintah `dotnet publish` melalui PowerShell.
+
+```powershell
+dotnet publish ".\Pertemuan-12-Menu-Dialog-MDI\Pertemuan-12-Menu-Dialog-MDI\Pertemuan-12-Menu-Dialog-MDI.vbproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false -o ".\Pertemuan-13-Proyek-Akhir-Packaging\publish"
+```
+
+### Parameter Publish
+
+| Parameter | Fungsi |
+|---|---|
+| `-c Release` | Menggunakan konfigurasi Release |
+| `-r win-x64` | Menentukan target Windows 64-bit |
+| `--self-contained true` | Menyertakan .NET Runtime |
+| `PublishSingleFile=true` | Menggabungkan komponen aplikasi |
+| `PublishTrimmed=false` | Menonaktifkan proses trimming |
+| `-o` | Menentukan lokasi hasil publish |
+
+### Struktur File
+
+- `README.md` → dokumentasi proses packaging.
+- `Publish.ps1` → script untuk menjalankan proses publish.
+- `Screenshots/` → folder dokumentasi pengerjaan.
+- `publish/` → folder hasil publish aplikasi.
+- `.gitignore` → mengatur file yang tidak dimasukkan ke repository.
+
+### Hasil Build
+
+Proses build dan publish berhasil dilakukan menggunakan .NET 10 dengan target Windows 64-bit.
+
+```text
+Restore complete (27,9s)
+Pertemuan-12-Menu-Dialog-MDI net10.0-windows win-x64 succeeded (2,6s)
+
+Build succeeded in 31,0s
+```
+
+Hasil publish disimpan pada folder `publish/` dan tidak dimasukkan ke repository untuk menghindari ukuran file yang terlalu besar.
+
+### Alur Pengerjaan
+
+1. Menyiapkan project Windows Forms.
+2. Menentukan konfigurasi Release.
+3. Menentukan target runtime Windows 64-bit.
+4. Menjalankan proses publish.
+5. Memeriksa file hasil publish.
+6. Menguji aplikasi melalui file executable.
+7. Membuat dokumentasi proses packaging.
+
+### Kesimpulan
+
+Pada pertemuan ini dipelajari proses build dan publish aplikasi Windows Forms menggunakan konfigurasi Release dan Self-contained Deployment. Proses packaging menghasilkan aplikasi yang dapat didistribusikan tanpa mengharuskan pengguna membuka Visual Studio.
